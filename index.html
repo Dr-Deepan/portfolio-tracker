@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Track your investment portfolio with real-time P&L calculations">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Portfolio Tracker">
+    <link rel="manifest" href="manifest.json">
+    <title>📊 Portfolio Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .install-banner {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .install-banner.hidden {
+            display: none;
+        }
+
+        .install-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .install-btn {
+            background: white;
+            color: #3b82f6;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-banner {
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 10px;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .summary-value.positive {
+            color: #10b981;
+        }
+
+        .summary-value.negative {
+            color: #ef4444;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 30px 0 20px;
+            color: white;
+        }
+
+        .form-container {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input {
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input::placeholder {
+            color: #64748b;
+        }
+
+        .conviction-group {
+            margin-bottom: 20px;
+        }
+
+        .conviction-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .conviction-btn {
+            flex: 1;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .conviction-btn:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        .conviction-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .holdings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .conviction-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .conviction-badge.high {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .conviction-badge.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .conviction-badge.low {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .card-info {
+            margin-bottom: 15px;
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .card-row strong {
+            color: white;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 15px 0;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .pnl-section {
+            text-align: center;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pnl-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .pnl-value.positive {
+            color: #10b981;
+        }
+
+        .pnl-value.negative {
+            color: #ef4444;
+        }
+
+        .delete-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            color: #ef4444;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #94a3b8;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .holdings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [portfolio, setPortfolio] = useState([]);
+            const [name, setName] = useState("");
+            const [sector, setSector] = useState("");
+            const [quantity, setQuantity] = useState("");
+            const [buyPrice, setBuyPrice] = useState("");
+            const [currentPrice, setCurrentPrice] = useState("");
+            const [conviction, setConviction] = useState("High");
+            const [showInstallBanner, setShowInstallBanner] = useState(false);
+            const [deferredPrompt, setDeferredPrompt] = useState(null);
+
+            // PWA install prompt
+            useEffect(() => {
+                const handler = (e) => {
+                    e.preventDefault();
+                    setDeferredPrompt(e);
+                    setShowInstallBanner(true);
+                };
+                
+                window.addEventListener('beforeinstallprompt', handler);
+                
+                return () => window.removeEventListener('beforeinstallprompt', handler);
+            }, []);
+
+            const handleInstallClick = async () => {
+                if (!deferredPrompt) return;
+                
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    setShowInstallBanner(false);
+                }
+                setDeferredPrompt(null);
+            };
+
+            // Load data from localStorage on mount
+            useEffect(() => {
+                const saved = localStorage.getItem("portfolio");
+                if (saved) {
+                    setPortfolio(JSON.parse(saved));
+                }
+            }, []);
+
+            // Save data to localStorage whenever portfolio changes
+            useEffect(() => {
+                localStorage.setItem("portfolio", JSON.stringify(portfolio));
+            }, [portfolio]);
+
+            const addInvestment = () => {
+                if (!name || !sector || !quantity || !buyPrice || !currentPrice) {
+                    alert("Please fill in all fields");
+                    return;
+                }
+
+                const qty = Number(quantity);
+                const buy = Number(buyPrice);
+                const current = Number(currentPrice);
+
+                if (qty <= 0 || buy <= 0 || current <= 0) {
+                    alert("Please enter valid positive numbers");
+                    return;
+                }
+
+                const invested = qty * buy;
+                const value = qty * current;
+
+                const newItem = {
+                    id: Date.now().toString(),
+                    name,
+                    sector,
+                    quantity: qty,
+                    buyPrice: buy,
+                    currentPrice: current,
+                    conviction,
+                    invested,
+                    value,
+                    pnl: value - invested,
+                    returnPercent: ((value - invested) / invested) * 100
+                };
+
+                setPortfolio([...portfolio, newItem]);
+                setName("");
+                setSector("");
+                setQuantity("");
+                setBuyPrice("");
+                setCurrentPrice("");
+            };
+
+            const deleteInvestment = (id) => {
+                if (confirm("Are you sure you want to delete this investment?")) {
+                    setPortfolio(portfolio.filter(item => item.id !== id));
+                }
+            };
+
+            const totalInvested = portfolio.reduce((sum, i) => sum + i.invested, 0);
+            const totalValue = portfolio.reduce((sum, i) => sum + i.value, 0);
+            const totalPnL = totalValue - totalInvested;
+            const totalReturn = totalInvested ? ((totalPnL / totalInvested) * 100).toFixed(2) : 0;
+
+            return (
+                <div className="container">
+                    {showInstallBanner && (
+                        <div className="install-banner">
+                            <div className="install-text">Install app for offline access</div>
+                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                <button className="install-btn" onClick={handleInstallClick}>
+                                    Install
+                                </button>
+                                <button className="close-banner" onClick={() => setShowInstallBanner(false)}>
+                                    ×
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    <h1 className="header">📊 Portfolio Dashboard</h1>
+
+                    <div className="summary">
+                        <div className="summary-grid">
+                            <div className="summary-item">
+                                <div className="summary-label">Invested</div>
+                                <div className="summary-value">₹{totalInvested.toFixed(2)}</div>
+                            </div>
+                            <div className="summary-item">
+                                <div className="summary-label">Current Value</div>
+                                <div className="summary-value">₹{totalValue.toFixed(2)}</div>
+                            </div>
+                            <div className="summary-item">
+                                <div className="summary-label">Total P&L</div>
+                                <div className={`summary-value ${totalPnL >= 0 ? 'positive' : 'negative'}`}>
+                                    ₹{totalPnL.toFixed(2)}
+                                </div>
+                            </div>
+                            <div className="summary-item">
+                                <div className="summary-label">Total Return</div>
+                                <div className={`summary-value ${totalReturn >= 0 ? 'positive' : 'negative'}`}>
+                                    {totalReturn >= 0 ? '+' : ''}{totalReturn}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 className="section-title">Add Investment</h2>
+                    
+                    <div className="form-container">
+                        <div className="form-grid">
+                            <div className="input-group">
+                                <label className="input-label">Stock/Asset Name</label>
+                                <input
+                                    className="input"
+                                    placeholder="e.g., Reliance, TCS"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                />
+                            </div>
+                            <div className="input-group">
+                                <label className="input-label">Sector</label>
+                                <input
+                                    className="input"
+                                    placeholder="e.g., Energy, IT"
+                                    value={sector}
+                                    onChange={(e) => setSector(e.target.value)}
+                                />
+                            </div>
+                            <div className="input-group">
+                                <label className="input-label">Quantity</label>
+                                <input
+                                    className="input"
+                                    type="number"
+                                    placeholder="Number of shares"
+                                    value={quantity}
+                                    onChange={(e) => setQuantity(e.target.value)}
+                                />
+                            </div>
+                            <div className="input-group">
+                                <label className="input-label">Buy Price (₹)</label>
+                                <input
+                                    className="input"
+                                    type="number"
+                                    placeholder="Price per share"
+                                    value={buyPrice}
+                                    onChange={(e) => setBuyPrice(e.target.value)}
+                                />
+                            </div>
+                            <div className="input-group">
+                                <label className="input-label">Current Price (₹)</label>
+                                <input
+                                    className="input"
+                                    type="number"
+                                    placeholder="Current market price"
+                                    value={currentPrice}
+                                    onChange={(e) => setCurrentPrice(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="conviction-group">
+                            <label className="input-label">Conviction Level</label>
+                            <div className="conviction-buttons">
+                                {["High", "Medium", "Low"].map((level) => (
+                                    <button
+                                        key={level}
+                                        className={`conviction-btn ${conviction === level ? 'active' : ''}`}
+                                        onClick={() => setConviction(level)}
+                                    >
+                                        {level}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <button className="add-btn" onClick={addInvestment}>
+                            Add Investment
+                        </button>
+                    </div>
+
+                    <h2 className="section-title">Holdings ({portfolio.length})</h2>
+
+                    {portfolio.length === 0 ? (
+                        <div className="empty-state">
+                            <div className="empty-state-icon">📊</div>
+                            <div className="empty-state-title">No investments yet</div>
+                            <div className="empty-state-text">Add your first investment above to start tracking your portfolio</div>
+                        </div>
+                    ) : (
+                        <div className="holdings-grid">
+                            {portfolio.map((item) => (
+                                <div key={item.id} className="card">
+                                    <div className="card-header">
+                                        <div className="card-title">{item.name}</div>
+                                        <div className={`conviction-badge ${item.conviction.toLowerCase()}`}>
+                                            {item.conviction}
+                                        </div>
+                                    </div>
+
+                                    <div className="card-info">
+                                        <div className="card-row">
+                                            <span>Sector:</span>
+                                            <strong>{item.sector}</strong>
+                                        </div>
+                                        <div className="card-row">
+                                            <span>Quantity:</span>
+                                            <strong>{item.quantity} @ ₹{item.buyPrice.toFixed(2)}</strong>
+                                        </div>
+                                        <div className="card-row">
+                                            <span>Current Price:</span>
+                                            <strong>₹{item.currentPrice.toFixed(2)}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div className="card-stats">
+                                        <div className="stat-item">
+                                            <div className="stat-label">Invested</div>
+                                            <div className="stat-value">₹{item.invested.toFixed(2)}</div>
+                                        </div>
+                                        <div className="stat-item">
+                                            <div className="stat-label">Current Value</div>
+                                            <div className="stat-value">₹{item.value.toFixed(2)}</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="pnl-section">
+                                        <div className={`pnl-value ${item.pnl >= 0 ? 'positive' : 'negative'}`}>
+                                            P&L: ₹{item.pnl.toFixed(2)} ({item.returnPercent >= 0 ? '+' : ''}{item.returnPercent.toFixed(2)}%)
+                                        </div>
+                                    </div>
+
+                                    <button className="delete-btn" onClick={() => deleteInvestment(item.id)}>
+                                        Delete Investment
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
